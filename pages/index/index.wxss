@@ -1,0 +1,1021 @@
+/* pages/index/index.wxss */
+page {
+  height: 100%;
+  overflow: hidden; /* Prevent scrolling on page level */
+}
+
+.container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column; /* Main axis is vertical */
+  background: linear-gradient(-45deg, #141e30, #243b55, #141e30);
+  background-size: 400% 400%;
+  animation: gradientBG 20s ease infinite;
+  box-sizing: border-box;
+  padding-top: 80rpx; /* Add padding for the absolute positioned log */
+  overflow: hidden; /* Prevent inner scroll */
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* --- Mode Selection & Game Over (Keep as is) --- */
+.mode-selection-screen, .game-over-screen {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.9); z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60rpx; text-align: center; color: white;
+}
+.mode-title { color: #ff9800; text-shadow: 0 0 16rpx #ff9800; margin-bottom: 80rpx; font-size: 2.5em; }
+.mode-button {
+  margin: 40rpx 0; padding: 30rpx 70rpx; font-size: 1.5em;
+  background: linear-gradient(45deg, #ff9800, #f57c00); color: #212121;
+  border: none; border-radius: 16rpx; font-weight: bold;
+  box-shadow: 0 10rpx 30rpx rgba(171, 127, 61, 0.4);
+}
+.mode-button::after { border: none; }
+
+.game-over-screen { z-index: 25; }
+.game-over-title { font-size: 3em; margin-bottom: 40rpx; }
+.game-over-message { font-size: 1.5em; margin-bottom: 60rpx; }
+.game-over-stats {
+    background: rgba(255, 255, 255, 0.1); border-radius: 20rpx; padding: 30rpx;
+    margin-bottom: 60rpx; width: 80%; max-width: 600rpx; font-size: 0.9em; text-align: left;
+}
+ .stats-title { text-align: center; margin-top: 0; margin-bottom: 20rpx; color: #eee; font-size: 1.2em;}
+ .game-over-stats view { font-size: 1.1em; margin: 10rpx 0; }
+.restart-button {
+   margin: 40rpx 0; padding: 30rpx 70rpx; font-size: 1.5em;
+   background: linear-gradient(45deg, #4caf50, #2e7d32); color: white;
+   border: none; border-radius: 16rpx; font-weight: bold;
+   box-shadow: 0 10rpx 30rpx rgba(76, 175, 80, 0.4);
+}
+.restart-button::after { border: none; }
+.win-message { color: #ffd700; text-shadow: 0 0 20rpx #ffd700; }
+.lose-message { color: #e57373; text-shadow: 0 0 20rpx #e57373; }
+.container.game-over-active { /* Optional: slightly dim background when game over */
+  filter: brightness(0.8);
+}
+
+
+/* --- Turn Indicator (Keep as is) --- */
+.turn-indicator {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    padding: 30rpx 60rpx; background: rgba(0, 0, 0, 0.8); color: white;
+    font-size: 2em; border-radius: 20rpx; z-index: 20; opacity: 0;
+    pointer-events: none; transition: opacity 0.5s ease-in-out; box-shadow: 0 0 30rpx black;
+}
+.turn-indicator.show { opacity: 1; animation: fadeOutIndicator 2s forwards ease-in-out; }
+@keyframes fadeOutIndicator { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); } 25% { transform: translate(-50%, -50%) scale(1.1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); } }
+
+
+/* --- Battle Log (Top, Collapsible) --- */
+.battle-log-container {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  background: rgba(0, 0, 0, 0.85); /* 更深的背景色 */
+  border-bottom: 2rpx solid #a3aed1;
+  z-index: 10;
+  transition: max-height 0.3s ease-in-out, opacity 0.2s ease;
+  overflow: hidden;
+  color: #f0f0f0;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.5); /* 添加阴影 */
+}
+.battle-log-container.collapsed {
+  max-height: 60rpx; /* Adjust based on header height */
+}
+.battle-log-container.expanded {
+  max-height: 35vh; /* Adjust max expanded height */
+}
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10rpx 20rpx;
+  cursor: pointer;
+  height: 60rpx; /* Fixed header height */
+  box-sizing: border-box;
+}
+.latest-log {
+  font-size: 0.85em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-grow: 1;
+  margin-right: 20rpx;
+}
+.expand-button {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.svg-icon {
+  width: 36rpx;
+  height: 36rpx;
+  transition: transform 0.3s ease-in-out;
+}
+.battle-log {
+  /* max-height is controlled by container */
+  height: calc(35vh - 60rpx); /* Calculate scroll view height */
+  font-size: 0.85em;
+  line-height: 1.4;
+  padding: 0 20rpx 10rpx 20rpx; /* Add some padding */
+  box-sizing: border-box;
+}
+.log-entry { margin: 4rpx 0; padding: 2rpx 6rpx; }
+.log-entry.player-action { color: #82cfff; }
+.log-entry.enemy-action { color: #ff9e9e; }
+.log-entry.system-message { color: #fffacd; }
+.log-entry.damage-message { font-weight: bold; }
+.log-entry.crit-message { color: #ffc107; font-weight: bold; }
+.log-entry.status-message { font-style: italic; color: #d8a8e8; }
+.log-entry.miss-message { color: #aaa; font-style: italic; }
+.log-entry.heal-message { color: #a5d6a7; }
+.log-entry.confusion-message { color: #f06292; font-style: italic; font-weight: bold; }
+/* Add styles for latest log types */
+.latest-log.player-action { color: #82cfff; }
+.latest-log.enemy-action { color: #ff9e9e; }
+.latest-log.system-message { color: #fffacd; }
+/* ... add other types as needed ... */
+
+
+/* --- Status Bars Area (Upper Middle) --- */
+.status-bars-area {
+  display: flex;
+  justify-content: space-around; /* Space out player/enemy */
+  align-items: flex-start; /* Align top */
+  width: 100%;
+  padding: 20rpx 5%; /* Add some padding */
+  box-sizing: border-box;
+  margin-bottom: 20rpx; /* Space below status bars */
+  flex-shrink: 0; /* Prevent shrinking */
+}
+
+/* Status Display (Common Styles) */
+.status-display {
+  width: 45%; /* Each status bar takes ~45% width */
+  background: linear-gradient(180deg, rgba(60, 70, 100, 0.9), rgba(40, 50, 80, 0.9));
+  border: 4rpx solid #a3aed1; border-radius: 24rpx; padding: 15rpx 20rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: inset 0 0 20rpx rgba(0,0,0,0.3), 0 4rpx 10rpx rgba(0,0,0,0.4);
+  min-height: 150rpx; /* Ensure minimum height */
+}
+.status-content { /* Wrapper for effects */
+  transition: filter 0.3s ease-out;
+}
+/* Apply effect classes to status-content */
+.status-content.ice-effect { filter: brightness(1.5) contrast(1.2) saturate(0) hue-rotate(180deg); }
+.status-content.stealth-effect { filter: opacity(0.5) grayscale(50%); }
+.status-content.heal-effect { filter: brightness(1.3) saturate(1.5) hue-rotate(90deg); }
+.status-content.burst-effect { filter: brightness(1.8) saturate(1.8); }
+.status-content.confusion-effect { filter: hue-rotate(90deg) saturate(2); }
+.status-content.poison-effect { filter: sepia(60%) hue-rotate(270deg); }
+.status-content.defense-effect { filter: brightness(0.8) contrast(1.2); }
+.status-content.empower-effect { filter: brightness(1.5) sepia(80%) hue-rotate(40deg); }
+.status-content.absorb-effect { filter: brightness(1.4) hue-rotate(20deg); } /* Enemy getting absorbed */
+.status-content.absorb-effect-target { filter: brightness(0.7) contrast(0.8); } /* Player getting absorbed */
+
+
+.status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
+.name { font-size: 1.1em; font-weight: bold; text-shadow: 2rpx 2rpx 4rpx #000; }
+.player-name { color: #39a0e8; }
+.enemy-name { color: #f44336; }
+.hp-bar-container { width: 100%; height: 40rpx; background: #212121; border-radius: 20rpx; overflow: hidden; border: 2rpx solid #424242; position: relative; box-shadow: inset 0 2rpx 6rpx rgba(0,0,0,0.5); }
+.hp-bar { height: 100%; transition: width 0.5s ease-out; border-radius: 18rpx; }
+.player-hp-bar { background: linear-gradient(90deg, #4caf50, #a5d6a7);}
+.enemy-hp-bar { background: linear-gradient(90deg, #f44336, #ff8a80); }
+.hp-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 0.8em; color: white; text-shadow: 2rpx 2rpx 2rpx black; pointer-events: none; font-weight: bold; }
+.energy-display { font-size: 0.9em; font-weight: bold; color: #ffeb3b; text-shadow: 0 0 6rpx #000; display: flex; align-items: center; }
+.energy-value { margin-left: 8rpx; }
+.energy-bar-container { width: 50%; height: 20rpx; background: #333; border-radius: 10rpx; overflow: hidden; display: inline-block; margin-left: 12rpx; vertical-align: middle; border: 2rpx solid #555; }
+.energy-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ffeb3b, #fbc02d); border-radius: 8rpx; transition: width 0.3s; }
+.status-effects {
+  /* height: 40rpx; */ /* 移除固定高度 */
+  /* overflow: hidden; */ /* 移除隐藏溢出 */
+
+  display: flex;
+  gap: 8rpx; /* 保持元素之间的间距 */
+  flex-wrap: wrap; /* 允许元素换行 */
+  justify-content: flex-start; /* 将元素从左侧开始排列 */
+  align-items: flex-start; /* 多行时顶部对齐 */
+  margin-top: 10rpx; /* 在状态效果上方增加一些间距 */
+}
+.status-icon { font-size: 0.75em; background: rgba(0, 0, 0, 0.7); padding: 4rpx 8rpx; border-radius: 8rpx; display: inline-flex; align-items: center; gap: 6rpx; border: 2rpx solid #777; box-shadow: 0 2rpx 4rpx rgba(0,0,0,0.5); color: #fff; }
+.status-duration { font-size: 0.8em; font-weight: bold; margin-left: 4rpx; }
+/* Status specific colors */
+.status-poison { color: #ab47bc; border-color: #ab47bc; }
+.status-frozen { color: #4fc3f7; border-color: #4fc3f7; }
+.status-defense_up { color: #bdbdbd; border-color: #bdbdbd; }
+.status-accuracy_down { color: #ffb74d; border-color: #ffb74d; }
+.status-empowered { color: #ffee58; border-color: #ffee58; }
+.status-damage_up { color: #ff7043; border-color: #ff7043; }
+.status-attack_down { color: #78909c; border-color: #78909c; }
+.status-confusion { color: #f06292; border-color: #f06292; }
+/* Hit flash effect on HP bar */
+.hp-bar-container.hit-flash {
+  animation: flash 0.3s linear;
+}
+@keyframes flash { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } }
+
+
+/* --- Main Action Area (Takes remaining space) --- */
+.main-action-area {
+  flex-grow: 1; /* Takes remaining vertical space */
+  width: 100%;
+  background: linear-gradient(0deg, rgba(30, 30, 55, 0.95), rgba(50, 60, 90, 0.9));
+  border-top: 6rpx solid #a3aed1; padding: 20rpx; box-sizing: border-box;
+  display: flex;
+  flex-direction: column; /* Stack Q/A and Skills vertically */
+  justify-content: space-around; /* Distribute space */
+  overflow-y: auto; /* Allow scrolling if content overflows */
+}
+
+.question-answer-section {
+  display: flex; flex-direction: column; gap: 20rpx;
+  margin-bottom: 20rpx;
+  width: 100%;
+}
+.question-display {
+  font-size: 1.1em; background: rgba(0,0,0,0.4); padding: 20rpx; border-radius: 16rpx; text-align: center;
+  min-height: 80rpx; display: flex; align-items: center; justify-content: center;
+  border: 2rpx solid rgba(255,255,255,0.1); box-shadow: inset 0 2rpx 6rpx rgba(0,0,0,0.3);
+  color: #f0f0f0;
+  word-break: break-all;
+}
+/* Style mp-html inside question/answer */
+.question-display mp-html, .answer-button mp-html {
+  color: #f0f0f0; /* Ensure text color */
+  font-size: inherit; /* Inherit font size */
+  line-height: 1.4;
+}
+.answer-options { display: flex; gap: 15rpx; justify-content: center; flex-wrap: wrap; align-content: center;}
+.answer-button {
+  padding: 15rpx 25rpx; background: linear-gradient(45deg, #607d8b, #455a64); border: 2rpx solid #b0bec5;
+  color: #f0f0f0; border-radius: 12rpx; font-size: 0.9em;
+  box-shadow: 0 4rpx 8rpx rgba(0,0,0,0.3);
+  line-height: 1.3;
+  margin: 5rpx;
+  min-width: 120rpx; /* Ensure minimum width */
+  text-align: center;
+}
+.answer-button[disabled] { opacity: 0.5; background: #546e7a; box-shadow: none; border-color: #78909c; }
+.answer-button::after { border: none; }
+
+/* Skill Section */
+.skill-section { display: flex; flex-direction: column; align-items: center; gap: 15rpx; width: 100%; }
+.skill-title { margin: 0 0 10rpx 0; text-align: center; color: #ccc; font-size: 1.1em; }
+.skill-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(180rpx, 1fr)); gap: 16rpx; width: 100%;}
+.skill-button {
+  padding: 16rpx 12rpx; background: #39a0e8; color: #212121; border-radius: 20rpx; max-width: 120px;
+  font-size: 0.8em; font-weight: bold; text-align: center;
+  box-shadow: 0 8rpx 12rpx rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2;
+  min-height: 90rpx;
+  box-sizing: border-box;
+  margin: 0;
+}
+.skill-button::after { border: none; }
+.skill-button[disabled] { background: #90a4ae; color: #546e7a; box-shadow: inset 0 4rpx 8rpx rgba(0,0,0,0.3); opacity: 0.7; }
+.skill-name { display: block; }
+.skill-cost { font-size: 0.75em; opacity: 0.9; display: block; }
+.skill-uses { font-size: 0.7em; opacity: 0.7; display: block; margin-top: 4rpx; }
+
+.end-turn-button {
+   margin-top: 15rpx; padding: 18rpx 40rpx; background: #78909c; color: white; border-radius: 12rpx;
+   font-size: 1em; width: 60%; max-width: 300rpx; /* Limit button width */
+   line-height: normal;
+}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+/* 新增动画效果 */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes glow {
+  0% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.8); }
+  100% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+}
+
+.shake-animation {
+  animation: shake 0.5s ease-in-out;
+}
+
+.pulse-animation {
+  animation: pulse 0.5s ease-in-out;
+}
+
+.glow-animation {
+  animation: glow 1.5s infinite;
+}
+
+.hit-flash {
+  animation: hitFlash 0.3s ease-in-out;
+}
+
+.absorb-effect {
+  animation: glow 1.5s ease-in-out;
+  box-shadow: 0 0 15px rgba(255, 0, 255, 0.7);
+}
+
+.absorb-effect-target {
+  animation: shake 0.5s ease-in-out;
+  opacity: 0.8;
+}
+
+.defense-effect {
+  animation: pulse 0.8s ease-in-out;
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.7);
+}
+
+.empower-effect {
+  animation: glow 1s ease-in-out;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+}
+
+.precision-effect {
+  animation: pulse 0.4s ease-in-out;
+}
+
+/* 技能描述样式 */
+.skill-description {
+  font-size: 22rpx;
+  color: #aaddff;
+  margin-top: 4rpx;
+}
+
+.skill-uses {
+  font-size: 20rpx;
+  color: #ffaa00;
+  margin-top: 4rpx;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.shake-effect {
+  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.pulse-effect {
+  animation: pulse 0.5s ease infinite;
+}
+/* ... existing code ... */
+.battle-log-container {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  background: rgba(0, 0, 0, 0.85); /* 更深的背景色 */
+  border-bottom: 2rpx solid #a3aed1;
+  z-index: 10;
+  transition: max-height 0.3s ease-in-out, opacity 0.2s ease;
+  overflow: hidden;
+  color: #f0f0f0;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.5); /* 添加阴影 */
+}
+/* ... existing code ... */
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+.end-turn-button::after { border: none; }
+.end-turn-button[disabled] { background: #78909c; opacity: 0.6;}
+

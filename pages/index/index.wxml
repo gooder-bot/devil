@@ -1,0 +1,130 @@
+<view class="container {{gameOver.show ? 'game-over-active' : ''}}">
+
+<view class="turn-indicator {{ turnIndicator.show ? 'show' : '' }}">{{ turnIndicator.text }}</view>
+
+<view class="battle-log-container {{isLogExpanded ? 'expanded' : 'collapsed'}}">
+  <view class="log-header" bindtap="toggleLog">
+    <view class="latest-log {{battleLog[battleLog.length - 1].type}}">
+      最新记录: {{battleLog[battleLog.length - 1].message || '战斗准备就绪...'}}
+    </view>
+    <view class="expand-button">
+      <!--更多-->   
+    </view>
+  </view>
+  <scroll-view class="battle-log" scroll-y="true" scroll-top="{{logScrollTop}}" wx:if="{{isLogExpanded}}">
+    <block wx:for="{{battleLog}}" wx:key="index">
+      <view class="log-entry {{item.type}}">{{item.message}}</view>
+    </block>
+  </scroll-view>
+</view>
+
+<view class="status-bars-area">
+  <view class="status-display player-status">
+    <view class="status-row">
+      <text class="name player-name">勇者 (你)</text>
+      <view class="status-effects">
+        <block wx:for="{{player.statusEffects}}" wx:key="key" wx:if="{{item.duration > 0}}">
+          <view class="status-icon {{item.class}}">
+            {{item.name}} <text class="status-duration">{{item.duration === Infinity ? '∞' : item.duration}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+    <view class="hp-bar-container">
+      <view class="hp-bar player-hp-bar" style="width: {{player.hpPercent}}%;"></view>
+      <text class="hp-text"> {{player.hpDisplay}} / {{player.maxHp}}</text>
+    </view>
+    <view class="status-row">
+      <view class="energy-display">
+        ENERGY: <text class="energy-value">{{player.energy}}/5</text>
+        <view class="energy-bar-container">
+          <view class="energy-bar" style="width: {{player.energyPercent}}%;"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="status-display enemy-status">
+     <view class="status-content {{enemy.effectClass}}">
+      <view class="status-row">
+        <text class="name enemy-name">微积分恶魔</text>
+        <view class="status-effects">
+          <block wx:for="{{enemy.statusEffects}}" wx:key="key" wx:if="{{item.duration > 0}}">
+            <view class="status-icon {{item.class}}">
+              {{item.name}} <text class="status-duration">{{item.duration === Infinity ? '∞' : item.duration}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+      <view class="hp-bar-container {{enemy.hitFlash ? 'hit-flash' : ''}}">
+        <view class="hp-bar enemy-hp-bar" style="width: {{enemy.hpPercent}}%;"></view>
+        <text class="hp-text"> {{enemy.hpDisplay}} / {{enemy.maxHp}}</text>
+      </view>
+      <view class="status-row">
+        <text style="opacity: 0.6; font-size: 0.9em;">Lv. Inf</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="main-action-area">
+  <view class="question-answer-section">
+    <view class="question-display">
+      <mp-html content="{{currentQuestion.display || '恶魔正在准备...'}}" />
+    </view>
+    <view class="answer-options">
+      <block wx:for="{{currentQuestion.choices}}" wx:key="index">
+        <button
+          class="answer-button"
+          bindtap="handleAnswer"
+          data-correct="{{item.isCorrect}}"
+          disabled="{{!inputEnabled.answerButtons}}"
+        >
+          <mp-html content="{{item.text}}" />
+        </button>
+      </block>
+    </view>
+  </view>
+
+  <view class="skill-section">
+    <view class="skill-title">=== 选择技能 ===</view>
+    <view class="skill-buttons">
+      <view class="skill-button {{skill.cost <= player.energy && !turnInProgress && isPlayerTurn && inputEnabled.skillButtons ? '' : 'disabled'}}" 
+            wx:for="{{playerSkills}}" 
+            wx:for-item="skill" 
+            wx:key="key" 
+            data-skill-key="{{skill.key}}" 
+            bindtap="usePlayerSkill">
+        <view class="skill-name">{{skill.name}} <text class="skill-cost">({{skill.cost}}能量)</text></view>
+        <view class="skill-description">{{skill.description}}</view>
+        <view class="skill-uses">
+          <block wx:if="{{skill.maxUses === Infinity}}">无限次</block>
+          <block wx:else>剩余: {{skill.maxUses - skill.uses}}</block>
+        </view>
+      </view>
+    </view>
+    <button class="end-turn-button" bindtap="endPlayerTurnAction" disabled="{{!inputEnabled.endTurnButton}}">结束回合</button>
+  </view>
+</view>
+
+<view class="mode-selection-screen" wx:if="{{!gameStarted && !gameOver.show}}">
+  <view class="mode-title">选择模式</view>
+  <button class="mode-button" bindtap="startGame" data-mode="boss">开始BOSS战</button>
+</view>
+
+<view class="game-over-screen" wx:if="{{gameOver.show}}">
+  <view class="game-over-title {{gameOver.win ? 'win-message' : 'lose-message'}}">{{gameOver.title}}</view>
+  <view class="game-over-message">{{gameOver.message}}</view>
+  <view class="game-over-stats">
+      <view class="stats-title">详细统计</view>
+      <view>总回合数: {{gameStats.turns}}</view>
+      <view>答题正确率: {{gameStats.accuracy}}</view>
+      <view>你造成总伤害: {{gameStats.playerDamageDealt}}</view>
+      <view>恶魔造成总伤害: {{gameStats.enemyDamageDealt}}</view>
+      <view>最高暴击伤害: {{gameStats.maxPlayerCrit}}</view>
+      <view>技能使用次数: {{gameStats.playerSkillsUsed}}</view>
+  </view>
+  <button class="restart-button" bindtap="restartGame">重新挑战</button>
+</view>
+
+</view>
